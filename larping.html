@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marvel Checklist Interactive</title>
+    <!-- Library html2canvas untuk convert HTML ke PNG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        /* Reset & Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #2c2c2c;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Tombol Download */
+        .btn-download {
+            background-color: #e23636;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: background-color 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-download:hover {
+            background-color: #b31b1b;
+            transform: translateY(-2px);
+        }
+
+        .btn-download:active {
+            transform: translateY(0);
+        }
+
+        /* Container 3:4 Ratio */
+        .checklist-container {
+            background-color: #ffffff;
+            width: 900px;
+            height: 1200px; /* 3:4 Ratio */
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Mencegah scroll di container utama */
+            position: relative;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 5px;
+            color: #000;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            font-style: italic;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        /* Grid Layout untuk 3 Kolom */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            flex-grow: 1;
+            overflow-y: auto; /* Scroll jika konten terlalu panjang */
+            padding-right: 10px;
+        }
+
+        /* Styling Scrollbar */
+        .grid-layout::-webkit-scrollbar {
+            width: 8px;
+        }
+        .grid-layout::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .grid-layout::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+        }
+
+        h2 {
+            font-size: 14px;
+            font-weight: 800;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 2px;
+            text-transform: uppercase;
+        }
+
+        h3 {
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 10px;
+            margin-bottom: 2px;
+            color: #333;
+        }
+
+        /* Styling List Item */
+        .item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 4px;
+            font-size: 11px;
+            line-height: 1.3;
+            color: #222;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .item input[type="checkbox"] {
+            margin-right: 6px;
+            margin-top: 1px;
+            cursor: pointer;
+            accent-color: #e23636; /* Warna khas Marvel */
+        }
+
+        .item.checked span {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        /* Kelas khusus saat proses screenshot agar semua konten tertangkap */
+        .exporting .checklist-container {
+            height: auto !important;
+            min-height: 1200px;
+            overflow: visible !important;
+        }
+        
+        .exporting .grid-layout {
+            overflow: visible !important;
+            height: auto !important;
+        }
+
+        /* Responsive untuk layar kecil (opsional) */
+        @media (max-width: 950px) {
+            .checklist-container {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 3/4;
+                padding: 20px;
+            }
+            .grid-layout {
+                grid-template-columns: 1fr; /* Jadi 1 kolom di HP */
+                height: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Tombol Download -->
+    <button class="btn-download" id="downloadBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Download PNG (HD)
+    </button>
+
+    <!-- Area yang akan di-screenshot -->
+    <div class="checklist-container" id="captureArea">
+        <h1>Marvel Checklist</h1>
+        <div class="subtitle">By @trakticalpool</div>
+
+        <div class="grid-layout">
+            <!-- KOLOM 1 -->
+            <div class="column">
+                <h2>The Infinity Saga</h2>
+                
+                <h3>Phase One:</h3>
+                <label class="item"><input type="checkbox"><span> Iron Man (2008)</span></label>
+                <label class="item"><input type="checkbox"><span> The Incredible Hulk (2008)</span></label>
+                <label class="item"><input type="checkbox"><span> Iron Man 2 (2010)</span></label>
+                <label class="item"><input type="checkbox"><span> Thor (2011)</span></label>
+                <label class="item"><input type="checkbox"><span> Captain America: The First Avenger (2011)</span></label>
+                <label class="item"><input type="checkbox"><span> The Avengers (2012)</span></label>
+
+                <h3>Phase Two:</h3>
+                <label class="item"><input type="checkbox"><span> Iron Man 3 (2013)</span></label>
+                <label class="item"><input type="checkbox"><span> Thor: The Dark World (2013)</span></label>
+                <label class="item"><input type="checkbox"><span> Captain America: The Winter Soldier (2014)</span></label>
+                <label class="item"><input type="checkbox"><span> Guardians of the Galaxy (2014)</span></label>
+                <label class="item"><input type="checkbox"><span> Avengers: Age of Ultron (2015)</span></label>
+                <label class="item"><input type="checkbox"><span> Ant-Man (2015)</span></label>
+
+                <h3>Phase Three:</h3>
+                <label class="item"><input type="checkbox"><span> Captain America: Civil War (2016)</span></label>
+                <label class="item"><input type="checkbox"><span> Doctor Strange (2016)</span></label>
+                <label class="item"><input type="checkbox"><span> Guardians of the Galaxy Vol. 2 (2017)</span></label>
+                <label class="item"><input type="checkbox"><span> Spider-Man: Homecoming (2017)</span></label>
+                <label class="item"><input type="checkbox"><span> Thor: Ragnarok (2017)</span></label>
+                <label class="item"><input type="checkbox"><span> Black Panther (2018)</span></label>
+                <label class="item"><input type="checkbox"><span> Avengers: Infinity War (2018)</span></label>
+                <label class="item"><input type="checkbox"><span> Ant-Man and the Wasp (2018)</span></label>
+                <label class="item"><input type="checkbox"><span> Captain Marvel (2019)</span></label>
+                <label class="item"><input type="checkbox"><span> Avengers: Endgame (2019)</span></label>
+                <label class="item"><input type="checkbox"><span> Spider-Man: Far From Home (2019)</span></label>
+
+                <h2>The Multiverse Saga</h2>
+                <h3>Phase Four:</h3>
+                <label class="item"><input type="checkbox"><span> Black Widow (2021)</span></label>
+                <label class="item"><input type="checkbox"><span> Shang-Chi and the Legend of the Ten Rings (2021)</span></label>
+                <label class="item"><input type="checkbox"><span> Eternals (2021)</span></label>
+                <label class="item"><input type="checkbox"><span> Spider-Man: No Way Home (2021)</span></label>
+                <label class="item"><input type="checkbox"><span> Doctor Strange in the Multiverse of Madness (2022)</span></label>
+                <label class="item"><input type="checkbox"><span> Thor: Love and Thunder (2022)</span></label>
+                <label class="item"><input type="checkbox"><span> Black Panther: Wakanda Forever (2022)</span></label>
+
+                <h3>Phase Five:</h3>
+                <label class="item"><input type="checkbox"><span> Ant-Man and the Wasp: Quantumania (2023)</span></label>
+                <label class="item"><input type="checkbox"><span> Guardians of the Galaxy, Vol. 3 (2023)</span></label>
+                <label class="item"><input type="checkbox"><span> The Marvels (2023)</span></label>
+                <label class="item"><input type="checkbox"><span> Deadpool & Wolverine (2024)</span></label>
+                <label class="item"><input type="checkbox"><span> Captain America: Brave New World (2025)</span></label>
+                <label class="item"><input type="checkbox"><span> Thunderbolts* (2025)</span></label>
+
+                <h3>Phase Six:</h3>
+                <label class="item"><input type="checkbox"><span> The Fantastic Four: First Steps (2025)</span></label>
+                <label class="item"><input type="checkbox"><span> Spider-Man: Brand New Day (2026)</span></label>
+                <label class="item"><input type="checkbox"><span> Avengers: Doomsday (2026)</span></label>
+            </div>
+
+            <!-- KOLOM 2 -->
+            <div class="column">
+                <h3>Universal Movies:</h3>
+                <label class="item"><input type="checkbox"><span> Hulk (2003)</span></label>
+
+                <h3>Fox Movies:</h3>
+                <label class="item"><input type="checkbox"><span> X-Men (2000)</span></label>
+                <label class="item"><input type="checkbox"><span> Daredevil (2003)</span></label>
+                <label class="item"><input type="checkbox"><span> X2: X-Men United (2003)</span></label>
+                <label class="item"><input type="checkbox"><span> Fantastic Four (2005)</span></label>
+                <label class="item"><input type="checkbox"><span> Elektra (2005)</span></label>
+                <label class="item"><input type="checkbox"><span> X-Men: The Last Stand (2006)</span></label>
+                <label class="item"><input type="checkbox"><span> Fantastic Four: Rise of the Silver Surfer (2007)</span></label>
+                <label class="item"><input type="checkbox"><span> X-Men Origins: Wolverine (2009)</span></label>
+                <label class="item"><input type="checkbox"><span> X-Men: First Class (2011)</span></label>
+                <label class="item"><input type="checkbox"><span> The Wolverine (2013)</span></label>
+                <label class="item"><input type="checkbox"><span> X-Men: Days of Future Past (2014)</span></label>
+                <label class="item"><input type="checkbox"><span> Fantastic Four (2015)</span></label>
+                <label class="item"><input type="checkbox"><span> X-Men: Apocalypse (2016)</span></label>
+                <label class="item"><input type="checkbox"><span> Deadpool (2016)</span></label>
+                <label class="item"><input type="checkbox"><span> Logan (2017)</span></label>
+                <label class="item"><input type="checkbox"><span> Deadpool 2 (2018)</span></label>
+                <label class="item"><input type="checkbox"><span> X-Men: Dark Phoenix (2019)</span></label>
+                <label class="item"><input type="checkbox"><span> The New Mutants (2020)</span></label>
+
+                <h3>Sony-verse:</h3>
+                <label class="item"><input type="checkbox"><span> Spider-Man</span></label>
+                <label class="item"><input type="checkbox"><span> Spider-Man 2</span></label>
+                <label class="item"><input type="checkbox"><span> Spider-Man 3</span></label>
+                <label class="item"><input type="checkbox"><span> The Amazing Spider-Man (2012)</span></label>
+                <label class="item"><input type="checkbox"><span> The Amazing Spider-Man 2 (2014)</span></label>
+                <label class="item"><input type="checkbox"><span> Venom (2018)</span></label>
+                <label class="item"><input type="checkbox"><span> Spider-Man: Into the Spider-Verse (2018)</span></label>
+                <label class="item"><input type="checkbox"><span> Venom: Let There Be Carnage (2021)</span></label>
+                <label class="item"><input type="checkbox"><span> Morbius (2022)</span></label>
+                <label class="item"><input type="checkbox"><span> Spider-Man: Across the Spider-Verse (2023)</span></label>
+                <label class="item"><input type="checkbox"><span> Madame Web (2024)</span></label>
+                <label class="item"><input type="checkbox"><span> Kraven the Hunter (2024)</span></label>
+                <label class="item"><input type="checkbox"><span> Ghost Rider (2007)</span></label>
+                <label class="item"><input type="checkbox"><span> Ghost Rider: Spirit of Vengeance (2011)</span></label>
+
+                <h3>New Line Cinema:</h3>
+                <label class="item"><input type="checkbox"><span> Blade (1998)</span></label>
+
+                <h2>TV Shows</h2>
+                
+                <h3>Fox:</h3>
+                <label class="item"><input type="checkbox"><span> The Gifted (2017)</span></label>
+
+                <h3>Hulu:</h3>
+                <label class="item"><input type="checkbox"><span> Marvel's Runaways (2017)</span></label>
+
+                <h3>Freeform:</h3>
+                <label class="item"><input type="checkbox"><span> Cloak & Dagger (2018)</span></label>
+            </div>
+
+            <!-- KOLOM 3 -->
+            <div class="column">
+                <h3>Netflix:</h3>
+                <label class="item"><input type="checkbox"><span> Daredevil (2015)</span></label>
+                <label class="item"><input type="checkbox"><span> Jessica Jones (2015)</span></label>
+                <label class="item"><input type="checkbox"><span> Luke Cage (2016)</span></label>
+                <label class="item"><input type="checkbox"><span> Iron Fist (2017)</span></label>
+                <label class="item"><input type="checkbox"><span> The Defenders (2017)</span></label>
+                <label class="item"><input type="checkbox"><span> The Punisher (2017)</span></label>
+
+                <h3>ABC:</h3>
+                <label class="item"><input type="checkbox"><span> Agents of S.H.I.E.L.D. (2013)</span></label>
+                <label class="item"><input type="checkbox"><span> Agent Carter (2015)</span></label>
+                <label class="item"><input type="checkbox"><span> Inhumans (2017)</span></label>
+
+                <h3>Amazon:</h3>
+                <label class="item"><input type="checkbox"><span> Spider-Noir (2026)</span></label>
+
+                <h3>FX:</h3>
+                <label class="item"><input type="checkbox"><span> Legion (2017)</span></label>
+
+                <h3>Disney+ Shows:</h3>
+                <label class="item"><input type="checkbox"><span> WandaVision (2021)</span></label>
+                <label class="item"><input type="checkbox"><span> The Falcon and the Winter Soldier (2021)</span></label>
+                <label class="item"><input type="checkbox"><span> Loki (2021)</span></label>
+                <label class="item"><input type="checkbox"><span> What If...? (2021)</span></label>
+                <label class="item"><input type="checkbox"><span> Hawkeye (2021)</span></label>
+                <label class="item"><input type="checkbox"><span> Moon Knight (2022)</span></label>
+                <label class="item"><input type="checkbox"><span> Ms. Marvel (2022)</span></label>
+                <label class="item"><input type="checkbox"><span> She-Hulk: Attorney at Law (2022)</span></label>
+                <label class="item"><input type="checkbox"><span> Secret Invasion (2023)</span></label>
+                <label class="item"><input type="checkbox"><span> Echo (2024)</span></label>
+                <label class="item"><input type="checkbox"><span> Agatha All Along (2024)</span></label>
+                <label class="item"><input type="checkbox"><span> Your Friendly Neighborhood Spider-Man (2025)</span></label>
+                <label class="item"><input type="checkbox"><span> Daredevil: Born Again (2025)</span></label>
+                <label class="item"><input type="checkbox"><span> Ironheart (2025)</span></label>
+                <label class="item"><input type="checkbox"><span> Eyes of Wakanda (2025)</span></label>
+                <label class="item"><input type="checkbox"><span> Marvel Zombies (2025)</span></label>
+                <label class="item"><input type="checkbox"><span> Wonder Man (2026)</span></label>
+                <label class="item"><input type="checkbox"><span> I Am Groot (2022)</span></label>
+                <label class="item"><input type="checkbox"><span> X-Men '97 (2024)</span></label>
+                <label class="item"><input type="checkbox"><span> VisionQuest (2026)</span></label>
+
+                <h3>Special Presentations:</h3>
+                <label class="item"><input type="checkbox"><span> Werewolf by Night (2022)</span></label>
+                <label class="item"><input type="checkbox"><span> The Guardians of the Galaxy Holiday Special (2022)</span></label>
+                <label class="item"><input type="checkbox"><span> The Punisher: One Last Kill (2026)</span></label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            const captureArea = document.getElementById('captureArea');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const body = document.body;
+
+            // 1. Logika untuk Checklist & LocalStorage
+            checkboxes.forEach((checkbox, index) => {
+                const isChecked = localStorage.getItem('marvel-check-' + index) === 'true';
+                checkbox.checked = isChecked;
+                toggleStrikethrough(checkbox);
+
+                checkbox.addEventListener('change', () => {
+                    localStorage.setItem('marvel-check-' + index, checkbox.checked);
+                    toggleStrikethrough(checkbox);
+                });
+            });
+
+            function toggleStrikethrough(checkbox) {
+                const label = checkbox.closest('.item');
+                if (checkbox.checked) {
+                    label.classList.add('checked');
+                } else {
+                    label.classList.remove('checked');
+                }
+            }
+
+            // 2. Logika untuk Download PNG
+            downloadBtn.addEventListener('click', () => {
+                // Ubah teks tombol sebagai indikator loading
+                const originalText = downloadBtn.innerHTML;
+                downloadBtn.innerHTML = 'Memproses HD... (Mohon Tunggu)';
+                downloadBtn.disabled = true;
+
+                // Tambahkan class 'exporting' agar container tidak terpotong (scrollbar hilang)
+                body.classList.add('exporting');
+
+                // Beri jeda sedikit agar DOM merender perubahan layout
+                setTimeout(() => {
+                    // Konfigurasi html2canvas
+                    html2canvas(captureArea, {
+                        scale: 3, // Skala 3x untuk kualitas HD
+                        useCORS: true,
+                        backgroundColor: "#ffffff",
+                        logging: false,
+                        // Tentukan tinggi/lebar spesifik agar proporsional
+                        width: captureArea.offsetWidth,
+                        height: captureArea.scrollHeight 
+                    }).then(canvas => {
+                        // Buat link download
+                        const link = document.createElement('a');
+                        link.download = 'Marvel_Checklist_HD.png';
+                        link.href = canvas.toDataURL('image/png');
+                        link.click();
+
+                        // Kembalikan tombol ke semula
+                        downloadBtn.innerHTML = originalText;
+                        downloadBtn.disabled = false;
+                        body.classList.remove('exporting');
+                    }).catch(err => {
+                        console.error("Gagal mendownload gambar:", err);
+                        alert("Terjadi kesalahan saat membuat gambar.");
+                        downloadBtn.innerHTML = originalText;
+                        downloadBtn.disabled = false;
+                        body.classList.remove('exporting');
+                    });
+                }, 300); 
+            });
+        });
+    </script>
+
+</body>
+</html>
